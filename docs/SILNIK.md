@@ -62,7 +62,18 @@ Silnik zwraca same dane. Polskie objaśnienia powstają w UI, więc zmiana tekst
 
 Losowość pochodzi z generatora z ziarnem (`seed`), więc każdą planszę da się odtworzyć.
 
-**Główne ryzyko:** plansze wymagające X-Winga, a zwłaszcza Swordfisha, są rzadkie, więc dwa najwyższe poziomy mogą powstawać wolno. Zmierzymy to w etapie 3. Gracz tego nie odczuje, bo gra bierze planszę z zapasu.
+**Czas generowania** jednej planszy na komputerze (`npm run verify`, 50 plansz na poziom, 3 wątki):
+
+| Poziom | Mediana | Maksimum |
+|---|---|---|
+| Łatwy | 4 ms | 38 ms |
+| Średni | 58 ms | 0,5 s |
+| Trudny | 42 ms | 0,3 s |
+| Ekspert | 1,6 s | 10,5 s |
+| Mistrzowski | 2,3 s | 13 s |
+| Ekstremalny | 0,2 s | 0,9 s |
+
+Najrzadsze są poziomy Ekspert i Mistrzowski, a nie Ekstremalny, bo XY-Wing występuje często. Na telefonie potrwają kilka razy dłużej, ale gracz na to nie czeka: plansza pochodzi z zapasu, a gdy go brakuje, z banku.
 
 ## Przekształcenia planszy
 

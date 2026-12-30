@@ -30,6 +30,7 @@
     "test:platform": "vitest run --project platform --passWithNoTests",
     "test:ui": "vitest run --project ui",
     "test:config": "vitest run --project config",
+    "verify": "node cli/verify.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

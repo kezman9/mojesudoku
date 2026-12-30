@@ -1,5 +1,6 @@
-import { BOXES, DIGITS, type Board, type CellValue } from './board.ts';
+import type { Board } from './board.ts';
 import { findSolutions } from './bruteforce.ts';
+import { randomSolution } from './generator.ts';
 import { shuffle, type Random } from './random.ts';
 
 /** Plansza z jednym rozwiązaniem, wspólna dla testów silnika. */
@@ -10,12 +11,7 @@ export const SOLUTION =
 
 /** Losowa plansza z jednym rozwiązaniem, w której żadna cyfra startowa nie jest zbędna. */
 export function randomPuzzle(random: Random): { puzzle: Board; solution: Board } {
-  // Bloki na przekątnej nie wpływają na siebie, więc można je wypełnić dowolnie.
-  const seedBoard: CellValue[] = Array.from({ length: 81 }, () => 0);
-  for (const box of [0, 4, 8]) {
-    shuffle(random, DIGITS).forEach((digit, i) => (seedBoard[BOXES[box]![i]!] = digit));
-  }
-  const solution = findSolutions(seedBoard, 1)[0]!;
+  const solution = randomSolution(random);
   const puzzle = [...solution];
   for (const cell of shuffle(random, [...solution.keys()])) {
     puzzle[cell] = 0;
