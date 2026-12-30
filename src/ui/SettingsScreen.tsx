@@ -47,7 +47,7 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
         ['dark', 'Ciemny'],
       ])}
       {choice('digitSize', 'Rozmiar cyfr', [
-        ['large', 'Duży'],
+        ['large', 'Normalny'],
         ['larger', 'Większy'],
         ['largest', 'Największy'],
       ])}
@@ -77,7 +77,11 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
         LEVEL_ORDER.map((level) => [level, LEVEL_NAMES[level]] as const),
       )}
       {toggle('limitMistakes', 'Limit 3 błędów')}
-      {toggle('digitFirst', 'Najpierw cyfra, potem pole')}
+      {toggle(
+        'digitFirst',
+        'Najpierw cyfra, potem pole',
+        'Wybierasz cyfrę, a potem dotykasz kolejnych pól, w które ma trafić',
+      )}
       {toggle('hideUsedDigits', 'Ukrywanie wykorzystanych cyfr')}
       {toggle('autoRemoveNotes', 'Automatyczne usuwanie notatek', 'Po wpisaniu poprawnej cyfry')}
 

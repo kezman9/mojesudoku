@@ -37,6 +37,7 @@ function Harness({ settings, initial }: { settings: Settings; initial: GameState
       settings={settings}
       onAction={(action) => setState((old) => playGame(old, action, rulesOf(settings)))}
       onExit={() => {}}
+      onEnd={() => {}}
     />
   );
 }
@@ -297,7 +298,8 @@ describe('ustawienia', () => {
     expect(screen.queryByText(/pkt/)).toBeNull();
     cleanup();
     open({ results: 'always' }, { ...GAME, elapsedMs: 65_000 });
-    expect(screen.getByText('1:05 · 0 pkt')).toBeDefined();
+    expect(screen.getByText('1:05')).toBeDefined();
+    expect(screen.getByText('0 pkt')).toBeDefined();
   });
 
   it('po trzecim błędzie pozwala grać dalej albo zacząć od nowa', () => {

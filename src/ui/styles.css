@@ -210,6 +210,7 @@ button:focus-visible {
 }
 .icon-button {
   display: grid;
+  flex: none;
   place-items: center;
   width: 48px;
   height: 48px;
@@ -217,15 +218,34 @@ button:focus-visible {
   border-radius: 12px;
   background: transparent;
 }
+.end-button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  flex: none;
+  min-width: 64px;
+  height: 46px;
+  padding: 0 4px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.end-button .icon {
+  width: 22px;
+  height: 22px;
+}
+/* Do trzech krótkich wierszy, żeby obok zmieścił się tytuł i przycisk. */
 .status {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 12px;
+  flex-direction: column;
+  align-items: flex-end;
   margin-left: auto;
-  padding-right: 8px;
-  font-size: 18px;
-  line-height: 1.2;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -474,6 +494,28 @@ button:focus-visible {
     grid-row: 2 / 4;
     grid-column: 2;
     max-height: none;
+  }
+}
+
+/* Mały telefon poziomo: przycisk kończenia gry ma samą ikonę, a przy czasie lub błędach
+   plansza oddaje trochę miejsca nagłówkowi. */
+@media (orientation: landscape) and (max-width: 720px) {
+  .game:has(.status > *) {
+    --board: min(100dvh - 12px, 100vw - 324px);
+  }
+  .game-header {
+    gap: 4px;
+  }
+  .game-header h1 {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .game-header h1 small {
+    font-size: 14px;
+  }
+  .end-button {
+    min-width: 48px;
+    font-size: 0;
   }
 }
 

@@ -133,6 +133,43 @@ describe('zapis', () => {
   });
 });
 
+describe('kończenie gry', () => {
+  it('wymaga potwierdzenia, a potem usuwa grę bez śladu w statystykach', () => {
+    open();
+    startGame();
+    enter(2, 6);
+    press('Zakończ');
+    fireEvent.keyDown(document.body, { key: '4' });
+    press('Graj dalej');
+    expect(cell(2).textContent).toBe('6');
+    now = 5000;
+    press('Zakończ');
+    press('Zakończ grę');
+    expect(screen.getByRole('heading', { name: 'MojeSudoku' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /Kontynuuj/ })).toBeNull();
+    expect(storage.game.load()).toBeNull();
+    expect(storage.progress.load()).toEqual(EMPTY_PROGRESS);
+    // Następna gra nie pyta już o porzuconą.
+    startGame('Trudny');
+    expect(screen.getByRole('heading', { name: 'Trudny' })).toBeDefined();
+  });
+
+  it('wyzwanie można potem zacząć od nowa, a zwykła gra zostaje', () => {
+    open();
+    startGame();
+    press('Ekran główny');
+    press(/Codzienne wyzwanie/);
+    enter(2, 6);
+    now = 5000;
+    press('Zakończ');
+    press('Zakończ grę');
+    expect(storage.daily.load()).toEqual({});
+    expect(storage.game.load()).not.toBeNull();
+    press(/Codzienne wyzwanie/);
+    expect(cell(2).textContent).toBe('');
+  });
+});
+
 describe('czas', () => {
   const elapsed = (): number => storage.game.load()!.elapsedMs;
 

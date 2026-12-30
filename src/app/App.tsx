@@ -56,7 +56,7 @@ export function App({ services }: { services: Services }) {
     setScreen('summary');
   };
 
-  const { open, start, act } = useGameSession({
+  const { open, start, discard, act } = useGameSession({
     save,
     onComplete: complete,
     onMove: (before, after) => {
@@ -124,6 +124,20 @@ export function App({ services }: { services: Services }) {
     play({ game, challenge: day });
   };
 
+  const endGame = (): void => {
+    const { challenge } = open!;
+    discard();
+    if (challenge !== null) {
+      const updated = Object.fromEntries(Object.entries(daily).filter(([day]) => day !== challenge));
+      storage.daily.save(updated);
+      setDaily(updated);
+    } else {
+      storage.game.save(null);
+      setRegular(null);
+    }
+    goHome();
+  };
+
   const changeSettings = (changed: Settings): void => {
     storage.settings.save(changed);
     setSettings(changed);
@@ -159,6 +173,7 @@ export function App({ services }: { services: Services }) {
           settings={settings}
           onAction={act}
           onExit={goHome}
+          onEnd={endGame}
         />
       );
     case 'summary':

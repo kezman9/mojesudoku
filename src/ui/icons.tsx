@@ -14,6 +14,7 @@ export const HINT_ICON = icon(
 );
 export const BACK_ICON = icon(<path d="m14 5-7 7 7 7" />);
 export const PREVIOUS_ICON = BACK_ICON;
+export const END_ICON = icon(<path d="M6 6l12 12M18 6 6 18" />);
 export const NEXT_ICON = icon(<path d="m10 5 7 7-7 7" />);
 export const CALENDAR_ICON = icon(<path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5" />);
 export const STATISTICS_ICON = icon(<path d="M4 20h16M7 16v-5M12 16V5M17 16V9" />);

@@ -6,7 +6,7 @@ Główna odbiorczyni to seniorka grająca na telefonie i tablecie z Androidem. G
 
 - **Główny:** „Kontynuuj grę” (jeśli jest rozpoczęta), „Nowa gra”, codzienne wyzwanie, seria dni oraz przejścia do kalendarza, statystyk i ustawień.
 - **Wybór poziomu:** Łatwy, Średni, Trudny, Ekspert, Mistrzowski, Ekstremalny. Wszystkie dostępne od razu.
-- **Gra:** plansza, klawiatura cyfr oraz przyciski Cofnij, Wymaż, Notatki i Wskazówka.
+- **Gra:** plansza, klawiatura cyfr oraz przyciski Cofnij, Wymaż, Notatki i Wskazówka. W prawym górnym rogu „Zakończ”.
 - **Podsumowanie:** gratulacje, czas i punkty (zależnie od ustawienia).
 - **Kalendarz wyzwań, Statystyki, Ustawienia.**
 
@@ -17,6 +17,10 @@ Główna odbiorczyni to seniorka grająca na telefonie i tablecie z Androidem. G
 - Cyfry z planszy startowej są zablokowane i wyglądają inaczej niż wpisane.
 - Cyfra poprawnie wpisana 9 razy znika z klawiatury (można to wyłączyć).
 - Cofnij działa bez limitu kroków, również po ponownym otwarciu aplikacji.
+
+### Kończenie gry
+- Strzałka w lewym górnym rogu wychodzi na ekran główny i zachowuje grę.
+- „Zakończ” po potwierdzeniu usuwa grę bez żadnych skutków dla statystyk i serii dni, np. po wybraniu złego poziomu. Zakończone tak wyzwanie wraca do stanu nierozpoczętego.
 
 ### Notatki
 - Przycisk Notatki przełącza tryb i wyraźnie pokazuje, że jest włączony.
@@ -82,7 +86,7 @@ Dla każdego poziomu: liczba ukończonych gier oraz najlepszy i średni czas. Do
 | Ustawienie | Domyślnie |
 |---|---|
 | Motyw: jasny / ciemny | jasny |
-| Rozmiar cyfr: duży / większy / największy | większy |
+| Rozmiar cyfr: normalny / większy / największy | większy |
 | Wskazówka: najpierw miejsce / od razu cyfra | najpierw miejsce |
 | Czas i punkty: na końcu / zawsze / nigdy | na końcu |
 | Poziom codziennego wyzwania | Średni |

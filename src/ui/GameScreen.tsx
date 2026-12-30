@@ -20,7 +20,7 @@ import { Board } from './Board.tsx';
 import { Dialog } from './Dialog.tsx';
 import { DIGITS } from './digits.ts';
 import { HintPanel } from './HintPanel.tsx';
-import { BACK_ICON, ERASE_ICON, HINT_ICON, NOTES_ICON, UNDO_ICON } from './icons.tsx';
+import { BACK_ICON, END_ICON, ERASE_ICON, HINT_ICON, NOTES_ICON, UNDO_ICON } from './icons.tsx';
 import { formatDay, formatTime, HINT_INTRO, LEVEL_NAMES } from './texts.ts';
 
 interface GameScreenProps {
@@ -29,14 +29,18 @@ interface GameScreenProps {
   challenge?: Day | null;
   settings: Settings;
   onAction: (action: GameAction) => void;
+  /** Wyjście na ekran główny. Gra zostaje zapisana. */
   onExit: () => void;
+  /** Usunięcie gry, już po potwierdzeniu. */
+  onEnd: () => void;
 }
 
 const CENTER: CellIndex = 40;
 
 export function GameScreen(props: GameScreenProps) {
-  const { game, challenge = null, settings, onAction, onExit } = props;
+  const { game, challenge = null, settings, onAction, onExit, onEnd } = props;
   const [chosenCell, setChosenCell] = useState<CellIndex | null>(null);
+  const [isEnding, setIsEnding] = useState(false);
   const [notesMode, setNotesMode] = useState(false);
   /** Cyfra wybrana w trybie „najpierw cyfra, potem pole”. */
   const [chosenDigit, setChosenDigit] = useState<Digit | null>(null);
@@ -97,7 +101,7 @@ export function GameScreen(props: GameScreenProps) {
   };
 
   const handleKey = (event: KeyboardEvent): void => {
-    if (isStopped || event.altKey || event.metaKey) return;
+    if (isStopped || isEnding || event.altKey || event.metaKey) return;
     const key = event.key.toLowerCase();
     if (event.ctrlKey) {
       if (key !== 'z') return;
@@ -125,6 +129,8 @@ export function GameScreen(props: GameScreenProps) {
     return () => window.removeEventListener('keydown', handleKey);
   });
 
+  const showsLimit = settings.limitMistakes && !game.limitWaived;
+  const showsResults = settings.results === 'always';
   const selectedNotes = chosenCell !== null && game.cells[chosenCell] === 0 ? notesOf(game, chosenCell) : [];
   const highlightedDigit = activeDigit ?? (selected === null ? 0 : game.cells[selected]!);
 
@@ -136,16 +142,24 @@ export function GameScreen(props: GameScreenProps) {
         </button>
         <h1>
           {LEVEL_NAMES[game.level]}
-          {challenge !== null && <small>{`Wyzwanie, ${formatDay(challenge)}`}</small>}
+          {challenge !== null && <small>{
+            // Obok błędów i czasu na telefonie nie ma miejsca na cały podpis.
+            showsLimit || showsResults ? formatDay(challenge) : `Wyzwanie, ${formatDay(challenge)}`
+          }</small>}
         </h1>
         <p className="status">
-          {settings.limitMistakes && !game.limitWaived && (
-            <span>{`Błędy: ${game.mistakes} z ${MISTAKE_LIMIT}`}</span>
-          )}
-          {settings.results === 'always' && (
-            <span>{`${formatTime(game.elapsedMs)} · ${scoreOf(game)} pkt`}</span>
+          {showsLimit && <span>{`Błędy: ${game.mistakes} z ${MISTAKE_LIMIT}`}</span>}
+          {showsResults && (
+            <>
+              <span>{formatTime(game.elapsedMs)}</span>
+              <span>{`${scoreOf(game)} pkt`}</span>
+            </>
           )}
         </p>
+        <button type="button" className="end-button" onClick={() => setIsEnding(true)}>
+          {END_ICON}
+          Zakończ
+        </button>
       </header>
 
       <Board
@@ -225,6 +239,22 @@ export function GameScreen(props: GameScreenProps) {
             ))}
           </div>
         </div>
+      )}
+
+      {isEnding && (
+        <Dialog
+          title="Zakończyć tę grę?"
+          actions={[
+            { label: 'Graj dalej', onClick: () => setIsEnding(false) },
+            { label: 'Zakończ grę', onClick: onEnd },
+          ]}
+        >
+          <p>
+            {challenge === null
+              ? 'Ta plansza zniknie. Statystyki i seria dni się nie zmienią.'
+              : 'Wpisane cyfry znikną, a wyzwanie będzie można zacząć od nowa. Statystyki i seria dni się nie zmienią.'}
+          </p>
+        </Dialog>
       )}
 
       {isStopped && (

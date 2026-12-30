@@ -25,6 +25,8 @@ interface GameSessionOptions {
 export interface GameSession {
   open: OpenGame | null;
   start: (open: OpenGame) => void;
+  /** Porzuca otwartą grę. Od tej chwili nie zostanie już zapisana. */
+  discard: () => void;
   act: (action: GameAction) => void;
 }
 
@@ -44,6 +46,11 @@ export function useGameSession(options: GameSessionOptions): GameSession {
     current.current = next;
     setOpen(next);
     latest.current.save(next);
+  }, []);
+
+  const discard = useCallback(() => {
+    current.current = null;
+    setOpen(null);
   }, []);
 
   const act = useCallback((action?: GameAction) => {
@@ -96,5 +103,5 @@ export function useGameSession(options: GameSessionOptions): GameSession {
     return () => clearInterval(timer);
   }, [isOpen, showsTime, act]);
 
-  return { open, start, act };
+  return { open, start, discard, act };
 }
