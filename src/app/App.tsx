@@ -9,7 +9,7 @@ import { useGameSession } from './useGameSession.ts';
 type Screen = 'home' | 'levels' | 'game' | 'summary';
 
 export function App({ services }: { services: Services }) {
-  const { storage, stock, today, clock } = services;
+  const { storage, stock, updates, today, clock } = services;
   const [screen, setScreen] = useState<Screen>('home');
   const [settings] = useState(() => storage.settings.load());
   const [progress, setProgress] = useState(() => storage.progress.load());
@@ -45,6 +45,10 @@ export function App({ services }: { services: Services }) {
     stock.refill();
     return () => stock.stop();
   }, [stock]);
+
+  useEffect(() => {
+    updates.allow(screen === 'home');
+  }, [updates, screen]);
 
   const startNew = (level: Level): void => {
     start(createGame(stock.take(level)));

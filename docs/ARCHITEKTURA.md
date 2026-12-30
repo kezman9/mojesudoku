@@ -24,12 +24,13 @@ src/
   game/       stan rozgrywki: ruchy, notatki, cofanie, błędy, punkty, wskazówki
   progress/   statystyki, seria dni, kalendarz wyzwań
   storage/    zapis w localStorage, wersje danych, migracje
-  platform/   dźwięk, blokada wygaszania ekranu, aktualizacje PWA
+  platform/   dźwięk, blokada wygaszania ekranu, trwały zapis, aktualizacje PWA
   ui/         komponenty i ekrany React, motywy, polskie teksty
   app/        złożenie modułów i nawigacja
 cli/          verify.ts, build-bank.ts
 config/       granice modułów i ich testy
 e2e/          scenariusze Playwright
+public/       ikony aplikacji (źródło: icon.svg)
 ```
 
 ### Dozwolone zależności
@@ -86,8 +87,9 @@ Generator pracuje w Web Workerze, więc nie blokuje ekranu.
 
 - Adres to podfolder konta GitHub Pages, więc `base`, `scope` i `start_url` muszą zawierać nazwę repozytorium z zachowaniem wielkości liter.
 - Po pierwszym otwarciu wszystkie pliki, łącznie z bankiem plansz, są dostępne offline.
-- Nowa wersja jest wczytywana tylko na ekranie głównym, nigdy w trakcie gry.
-- Publikacja wymaga przejścia `npm run check` i `npm run build`.
+- Nowa wersja jest wczytywana tylko na ekranie głównym, nigdy w trakcie gry. Pilnuje tego `platform/updates.ts`, a aplikacja szuka jej przy starcie i po każdym powrocie z tła.
+- Każde wypchnięcie na `main` uruchamia `.github/workflows/publish.yml`. Publikacja wymaga przejścia `npm run check` i `npm run build`.
+- `npm run e2e` uruchamiamy lokalnie przed publikacją. Używa zainstalowanego Edge i jednej przeglądarki naraz, żeby zmieścić się w pamięci słabszego komputera.
 
 ## Prywatność
 

@@ -23,6 +23,7 @@ Uruchamiaj testy zmienionego modułu, a nie całej aplikacji.
 | `src/platform` | `npm run test:platform` |
 | `src/ui`, `src/app` | `npm run test:ui` |
 | `config/`, `eslint.config.ts` | `npm run test:config` |
+| `vite.config.ts`, `public/`, `e2e/` | `npm run e2e` |
 | publicznym `index.ts` modułu | dodatkowo testy modułów, które go importują |
 
 Po każdej zmianie uruchom też `npm run typecheck` i `npm run lint`. Pełne `npm run check`, `npm run verify` i `npm run e2e` są przeznaczone na punkty kontrolne z planu i przed publikacją.

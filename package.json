@@ -27,9 +27,10 @@
     "test:game": "vitest run --project game",
     "test:progress": "vitest run --project progress",
     "test:storage": "vitest run --project storage",
-    "test:platform": "vitest run --project platform --passWithNoTests",
+    "test:platform": "vitest run --project platform",
     "test:ui": "vitest run --project ui",
     "test:config": "vitest run --project config",
+    "e2e": "playwright test",
     "verify": "node cli/verify.ts",
     "build:bank": "node cli/build-bank.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
@@ -39,6 +40,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
@@ -52,6 +54,9 @@
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

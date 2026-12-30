@@ -21,7 +21,7 @@ const boundaries = [...MODULES, 'cli' as const].flatMap((name) => {
 const passAsParameter = 'Przekaż czas lub losowość jako parametr.';
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage', '.claude']),
+  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results', '.claude']),
   tseslint.configs.recommended,
   {
     files: ['src/{ui,app}/**/*.{ts,tsx}'],

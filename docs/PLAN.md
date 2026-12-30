@@ -12,7 +12,7 @@ Każdy etap kończy się działającym fragmentem i testami **tylko zmienianego 
 | 5. Logika gry | Ruchy, notatki, cofanie, błędy, punkty, wskazówki | `test:game` | gotowe |
 | 6. Zapis i postępy | Autosave, statystyki, seria dni | `test:storage`, `test:progress` | gotowe |
 | 7. Ekran gry | Pełna rozgrywka na telefonie, tablecie i PC | `test:ui` | gotowe |
-| 8. PWA i publikacja | Wczesna wersja na prawdziwym telefonie (**PK2**) | `check`, `e2e` | do zrobienia |
+| 8. PWA i publikacja | Wczesna wersja na prawdziwym telefonie (**PK2**) | `check`, `e2e` | w toku: brakuje prób na urządzeniach |
 | 9. Pozostałe ekrany | Wyzwania, statystyki, ustawienia, dźwięki | `test:ui`, `test:platform` | do zrobienia |
 | 10. Poprawki po próbach | Wersja 1.0 (**PK3**) | `check`, `verify`, `e2e` | do zrobienia |
 

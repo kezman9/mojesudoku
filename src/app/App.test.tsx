@@ -25,7 +25,14 @@ const stock = {
   refill: vi.fn(),
   stop: vi.fn(),
 };
-const services: Services = { storage, stock, today: () => '2026-05-04', clock: () => now };
+const updates = { allow: vi.fn() };
+const services: Services = {
+  storage,
+  stock,
+  updates,
+  today: () => '2026-05-04',
+  clock: () => now,
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -133,6 +140,17 @@ describe('czas', () => {
     enter(2, 4);
     expect(elapsed()).toBe(4000);
   });
+});
+
+it('pozwala wczytać nową wersję tylko na ekranie głównym', () => {
+  open();
+  expect(updates.allow).toHaveBeenLastCalledWith(true);
+  press('Nowa gra');
+  expect(updates.allow).toHaveBeenLastCalledWith(false);
+  press('Średni');
+  expect(updates.allow).toHaveBeenLastCalledWith(false);
+  press('Ekran główny');
+  expect(updates.allow).toHaveBeenLastCalledWith(true);
 });
 
 it('stosuje zapisany motyw i rozmiar cyfr', () => {
