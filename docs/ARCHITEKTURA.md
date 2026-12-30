@@ -53,6 +53,8 @@ Zasady pilnowane automatycznie:
 - `engine`, `game` i `progress` kompilują się bez typów DOM (`tsconfig.pure.json`), więc użycie `window` lub `localStorage` jest błędem kompilacji.
 - Czas i losowość są przekazywane jako parametry, dzięki czemu testy są powtarzalne.
 
+Typ i domyślne wartości ustawień są w `game`, bo potrzebują ich `ui` i `storage`.
+
 `puzzles` nie zna `localStorage`. Definiuje interfejs magazynu zapasu, który `app` łączy z modułem `storage`.
 
 ## Przepływ podczas gry
@@ -69,12 +71,13 @@ Generator pracuje w Web Workerze, więc nie blokuje ekranu.
 | Klucz | Zawartość |
 |---|---|
 | `mojesudoku:game` | Bieżąca zwykła gra z historią ruchów |
-| `mojesudoku:daily` | Rozpoczęte i ukończone wyzwania według daty |
+| `mojesudoku:daily` | Rozpoczęte wyzwania i wyniki ukończonych (bez planszy) według daty |
 | `mojesudoku:progress` | Statystyki i seria dni |
 | `mojesudoku:settings` | Ustawienia |
 | `mojesudoku:stock` | Zapas wygenerowanych plansz |
 
 - Przedrostek jest konieczny: wszystkie strony projektów jednego konta GitHub Pages mają wspólny `localStorage`.
+- Zapis następuje po każdym ruchu oraz przy ukryciu aplikacji i wyjściu z ekranu gry, razem z czasem. Pokazana wskazówka nie jest zapisywana.
 - Każdy wpis ma numer wersji. Nowsza aplikacja migruje starsze dane.
 - Uszkodzony wpis nie blokuje startu: wraca do wartości domyślnych, a pozostałe klucze zostają nietknięte.
 - Aplikacja prosi przeglądarkę o trwałe przechowywanie (`navigator.storage.persist`). Wyczyszczenie danych przeglądarki i tak usuwa zapis.
