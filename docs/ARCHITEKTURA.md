@@ -1,0 +1,91 @@
+# Architektura
+
+Aplikacja działa w całości w przeglądarce, bez serwera. Logika jest oddzielona od interfejsu, a każdy moduł ma własne testy i jedno wejście publiczne (`index.ts`).
+
+## Technologie
+
+| Obszar | Wybór | Powód |
+|---|---|---|
+| Język | TypeScript 6 w trybie `strict` | Typy pilnują granic między modułami. Wersja 7 dopiero, gdy obsłuży ją `typescript-eslint` |
+| Interfejs | React + Vite | Wiele ekranów i stanów; dojrzałe narzędzia |
+| Stan gry | Czysty reducer, bez biblioteki stanu | Da się testować bez przeglądarki |
+| PWA | `vite-plugin-pwa` | Instalacja, praca offline, aktualizacje |
+| Testy | Vitest, osobny projekt na moduł | Uruchamianie testów jednego modułu |
+| Testy w przeglądarce | Playwright, kilka scenariuszy | Tylko główne ścieżki, przed publikacją |
+| Style | Zwykły CSS ze zmiennymi | Motywy i rozmiary cyfr bez dodatkowej biblioteki |
+| Publikacja | GitHub Actions → GitHub Pages | Automatycznie po wypchnięciu kodu |
+
+## Moduły
+
+```
+src/
+  engine/     solvery, techniki, klasyfikator, generator, przekształcenia
+  puzzles/    bank plansz, codzienne wyzwanie, zapas, Web Worker
+  game/       stan rozgrywki: ruchy, notatki, cofanie, błędy, punkty, wskazówki
+  progress/   statystyki, seria dni, kalendarz wyzwań
+  storage/    zapis w localStorage, wersje danych, migracje
+  platform/   dźwięk, blokada wygaszania ekranu, aktualizacje PWA
+  ui/         komponenty i ekrany React, motywy, polskie teksty
+  app/        złożenie modułów i nawigacja
+cli/          verify.ts, build-bank.ts
+config/       granice modułów i ich testy
+e2e/          scenariusze Playwright
+```
+
+### Dozwolone zależności
+
+| Moduł | Może importować |
+|---|---|
+| `engine` | nic |
+| `puzzles` | `engine` |
+| `game` | `engine` |
+| `progress` | `engine` (tylko typy) |
+| `storage` | typy z `engine`, `puzzles`, `game`, `progress` |
+| `platform` | nic |
+| `ui` | `engine` (tylko typy), `game`, `progress` |
+| `app` | wszystko |
+| `cli` | `engine`, `puzzles` |
+
+Zasady pilnowane automatycznie:
+
+- Import z innego modułu tylko przez jego `index.ts`, skrótem `#nazwa`, np. `import { solve } from '#engine'` (reguła ESLint). Skróty są w `package.json`, w polu `imports`.
+- Tabela powyżej jest zapisana w kodzie w `config/boundaries.ts` i ma własne testy. Oba miejsca zmieniamy razem.
+- `engine`, `game` i `progress` kompilują się bez typów DOM (`tsconfig.pure.json`), więc użycie `window` lub `localStorage` jest błędem kompilacji.
+- Czas i losowość są przekazywane jako parametry, dzięki czemu testy są powtarzalne.
+
+`puzzles` nie zna `localStorage`. Definiuje interfejs magazynu zapasu, który `app` łączy z modułem `storage`.
+
+## Przepływ podczas gry
+
+1. Dotknięcie w `ui` wysyła akcję, np. `placeDigit`.
+2. Reducer w `game` zwraca nowy stan.
+3. `app` przekazuje stan do `storage` i odtwarza efekty z `platform`.
+4. `ui` rysuje planszę. Podświetlenia i punkty są wyliczane ze stanu, a nie przechowywane osobno.
+
+Generator pracuje w Web Workerze, więc nie blokuje ekranu.
+
+## Zapis danych
+
+| Klucz | Zawartość |
+|---|---|
+| `mojesudoku:game` | Bieżąca zwykła gra z historią ruchów |
+| `mojesudoku:daily` | Rozpoczęte i ukończone wyzwania według daty |
+| `mojesudoku:progress` | Statystyki i seria dni |
+| `mojesudoku:settings` | Ustawienia |
+| `mojesudoku:stock` | Zapas wygenerowanych plansz |
+
+- Przedrostek jest konieczny: wszystkie strony projektów jednego konta GitHub Pages mają wspólny `localStorage`.
+- Każdy wpis ma numer wersji. Nowsza aplikacja migruje starsze dane.
+- Uszkodzony wpis nie blokuje startu: wraca do wartości domyślnych, a pozostałe klucze zostają nietknięte.
+- Aplikacja prosi przeglądarkę o trwałe przechowywanie (`navigator.storage.persist`). Wyczyszczenie danych przeglądarki i tak usuwa zapis.
+
+## PWA i publikacja
+
+- Adres to podfolder konta GitHub Pages, więc `base`, `scope` i `start_url` muszą zawierać nazwę repozytorium z zachowaniem wielkości liter.
+- Po pierwszym otwarciu wszystkie pliki, łącznie z bankiem plansz, są dostępne offline.
+- Nowa wersja jest wczytywana tylko na ekranie głównym, nigdy w trakcie gry.
+- Publikacja wymaga przejścia `npm run check` i `npm run build`.
+
+## Prywatność
+
+Brak reklam, analityki, kont i zapytań do zewnętrznych serwerów. Czcionki i dźwięki są częścią aplikacji. Repozytorium jest publiczne, więc nie umieszczamy w nim danych osobowych.

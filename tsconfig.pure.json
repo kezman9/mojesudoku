@@ -1,0 +1,11 @@
+{
+  // Moduły bez dostępu do przeglądarki: brak typów DOM i Node jest celowy.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.pure.tsbuildinfo",
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/engine", "src/game", "src/progress"],
+  "exclude": ["src/**/*.test.ts"]
+}
