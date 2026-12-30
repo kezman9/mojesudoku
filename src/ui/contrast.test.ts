@@ -32,6 +32,7 @@ const PAIRS: [string, string[]][] = [
   ['wrong', ['cell-wrong']],
   ['accent', ['page', 'surface']],
   ['on-accent', ['accent']],
+  ['on-danger', ['danger']],
   ['mark', CELLS],
   ['line-strong', ['cell']],
 ];

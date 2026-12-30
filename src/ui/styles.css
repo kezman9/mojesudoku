@@ -9,6 +9,8 @@
   --on-accent: #ffffff;
   --entered: #08317a;
   --wrong: #860012;
+  --danger: #860012;
+  --on-danger: #ffffff;
   --cell: #ffffff;
   --cell-area: #e6ecf5;
   --cell-same: #bcd3f2;
@@ -32,6 +34,8 @@
   --on-accent: #0c1420;
   --entered: #b9d3ff;
   --wrong: #ffc2c2;
+  --danger: #9a1024;
+  --on-danger: #ffffff;
   --cell: #161b23;
   --cell-area: #232c3a;
   --cell-same: #223a5f;
@@ -218,24 +222,26 @@ button:focus-visible {
   border-radius: 12px;
   background: transparent;
 }
+/* Bordowy, bo jako jedyny usuwa grę. */
 .end-button {
-  display: grid;
-  place-items: center;
-  align-content: center;
   flex: none;
-  min-width: 64px;
-  height: 46px;
-  padding: 0 4px;
-  border: 2px solid var(--line);
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
   border-radius: 12px;
-  background: var(--surface);
-  font-size: 15px;
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1;
 }
-.end-button .icon {
-  width: 22px;
-  height: 22px;
+@media (max-width: 400px) {
+  .game-header {
+    gap: 5px;
+  }
+  .end-button {
+    padding: 0 7px;
+    font-size: 16px;
+  }
 }
 /* Do trzech krótkich wierszy, żeby obok zmieścił się tytuł i przycisk. */
 .status {
@@ -497,11 +503,14 @@ button:focus-visible {
   }
 }
 
-/* Mały telefon poziomo: przycisk kończenia gry ma samą ikonę, a przy czasie lub błędach
-   plansza oddaje trochę miejsca nagłówkowi. */
+/* Mały telefon poziomo: przy czasie lub błędach plansza oddaje trochę miejsca
+   nagłówkowi, a data wyzwania znika. */
 @media (orientation: landscape) and (max-width: 720px) {
   .game:has(.status > *) {
-    --board: min(100dvh - 12px, 100vw - 324px);
+    --board: min(100dvh - 12px, 100vw - 340px);
+  }
+  .game:has(.status > *) h1 small {
+    display: none;
   }
   .game-header {
     gap: 4px;
@@ -514,8 +523,8 @@ button:focus-visible {
     font-size: 14px;
   }
   .end-button {
-    min-width: 48px;
-    font-size: 0;
+    padding: 0 7px;
+    font-size: 16px;
   }
 }
 

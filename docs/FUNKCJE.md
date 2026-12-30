@@ -6,7 +6,7 @@ Główna odbiorczyni to seniorka grająca na telefonie i tablecie z Androidem. G
 
 - **Główny:** „Kontynuuj grę” (jeśli jest rozpoczęta), „Nowa gra”, codzienne wyzwanie, seria dni oraz przejścia do kalendarza, statystyk i ustawień.
 - **Wybór poziomu:** Łatwy, Średni, Trudny, Ekspert, Mistrzowski, Ekstremalny. Wszystkie dostępne od razu.
-- **Gra:** plansza, klawiatura cyfr oraz przyciski Cofnij, Wymaż, Notatki i Wskazówka. W prawym górnym rogu „Zakończ”.
+- **Gra:** plansza, klawiatura cyfr oraz przyciski Cofnij, Wymaż, Notatki i Wskazówka. W prawym górnym rogu bordowy „Zakończ”.
 - **Podsumowanie:** gratulacje, czas i punkty (zależnie od ustawienia).
 - **Kalendarz wyzwań, Statystyki, Ustawienia.**
 

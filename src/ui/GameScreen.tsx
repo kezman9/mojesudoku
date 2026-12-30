@@ -20,7 +20,7 @@ import { Board } from './Board.tsx';
 import { Dialog } from './Dialog.tsx';
 import { DIGITS } from './digits.ts';
 import { HintPanel } from './HintPanel.tsx';
-import { BACK_ICON, END_ICON, ERASE_ICON, HINT_ICON, NOTES_ICON, UNDO_ICON } from './icons.tsx';
+import { BACK_ICON, ERASE_ICON, HINT_ICON, NOTES_ICON, UNDO_ICON } from './icons.tsx';
 import { formatDay, formatTime, HINT_INTRO, LEVEL_NAMES } from './texts.ts';
 
 interface GameScreenProps {
@@ -157,7 +157,6 @@ export function GameScreen(props: GameScreenProps) {
           )}
         </p>
         <button type="button" className="end-button" onClick={() => setIsEnding(true)}>
-          {END_ICON}
           Zakończ
         </button>
       </header>
