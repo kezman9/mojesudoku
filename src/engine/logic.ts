@@ -68,6 +68,9 @@ function findStep(
   return null;
 }
 
+/** Najłatwiejszy krok, który coś daje na tej planszy. */
+export const nextStep = (grid: CandidateGrid): Step | null => findStep(grid, LEVELS)?.step ?? null;
+
 /**
  * Najniższy poziom, którego techniki wystarczają do rozwiązania planszy, albo `null`,
  * gdy nie wystarczają wszystkie.

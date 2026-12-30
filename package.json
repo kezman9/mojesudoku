@@ -24,7 +24,7 @@
     "test": "vitest run",
     "test:engine": "vitest run --project engine",
     "test:puzzles": "vitest run --project puzzles",
-    "test:game": "vitest run --project game --passWithNoTests",
+    "test:game": "vitest run --project game",
     "test:progress": "vitest run --project progress --passWithNoTests",
     "test:storage": "vitest run --project storage --passWithNoTests",
     "test:platform": "vitest run --project platform --passWithNoTests",

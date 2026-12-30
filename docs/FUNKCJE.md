@@ -13,9 +13,9 @@ Główna odbiorczyni to seniorka grająca na telefonie i tablecie z Androidem. G
 ## Gra
 
 ### Wpisywanie
-- Domyślnie: dotknij pola, potem cyfry. W ustawieniach można włączyć kolejność odwrotną, czyli najpierw cyfra, potem kolejne pola.
+- Domyślnie: dotknij pola, potem cyfry. W ustawieniach można włączyć kolejność odwrotną, czyli najpierw cyfra, potem kolejne pola. W tej kolejności dotknięcie poprawnie wypełnionego pola tylko je wybiera.
 - Cyfry z planszy startowej są zablokowane i wyglądają inaczej niż wpisane.
-- Cyfra użyta 9 razy znika z klawiatury (można to wyłączyć).
+- Cyfra poprawnie wpisana 9 razy znika z klawiatury (można to wyłączyć).
 - Cofnij działa bez limitu kroków, również po ponownym otwarciu aplikacji.
 
 ### Notatki
@@ -30,13 +30,15 @@ Główna odbiorczyni to seniorka grająca na telefonie i tablecie z Androidem. G
 
 ### Błędy
 - Cyfra niezgodna z rozwiązaniem jest od razu oznaczona kolorem **i** znakiem, żeby nie polegać na samym kolorze.
-- Domyślnie nie ma limitu błędów. W ustawieniach można włączyć limit 3. Po jego przekroczeniu można zacząć tę samą planszę od nowa albo grać dalej bez limitu.
+- Domyślnie nie ma limitu błędów. W ustawieniach można włączyć limit 3. Trzeci błąd zatrzymuje grę i czas: można wtedy grać dalej bez limitu albo zacząć tę samą planszę od nowa.
 
 ### Wskazówka
 1. **Pierwsze dotknięcie** podświetla miejsce i wyjaśnia prostym językiem, co da się tam ustalić.
 2. **Drugie dotknięcie** wpisuje cyfrę wynikającą z wyjaśnienia.
 
-Jeśli na planszy jest błąd, wskazówka najpierw go pokazuje. Liczba wskazówek nie jest ograniczona.
+Wyjaśnienie zastępuje na chwilę klawiaturę cyfr. Gdy do cyfry prowadzi kilka kroków, przycisk „Dalej” pokazuje je po kolei: pola wzorca są zaznaczone, a pola, w których cyfra odpada, przekreślone.
+
+Jeśli na planszy jest błąd, wskazówka najpierw go pokazuje, a drugie dotknięcie wymazuje błędną cyfrę. Liczba wskazówek nie jest ograniczona.
 
 ### Czas i punkty
 Jedno ustawienie z trzema opcjami:

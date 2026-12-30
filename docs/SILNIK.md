@@ -51,7 +51,7 @@ Kolejność pól, cyfr i obszarów ma znaczenie dla objaśnień (np. w XY-Wing p
 
 Silnik zwraca same dane. Polskie objaśnienia powstają w UI, więc zmiana tekstu nie dotyka silnika.
 
-**Wskazówka** to ciąg kroków od obecnej planszy do najbliższej cyfry, którą da się wpisać. Solver wylicza kandydatów z samych cyfr, a nie z notatek gracza, bo te mogą być błędne.
+**Wskazówka** to ciąg kroków od obecnej planszy do najbliższej cyfry, którą da się wpisać. Solver wylicza kandydatów z samych cyfr, a nie z notatek gracza, bo te mogą być błędne. `stepsToNextDigit` usuwa z ciągu kroki, bez których rozumowanie nadal się zgadza, żeby objaśnienie nie zawierało zbędnych skreśleń.
 
 ## Generator
 
