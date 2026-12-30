@@ -99,6 +99,18 @@ describe('dotyk', () => {
     expect(cell(14).className).not.toContain('same');
   });
 
+  it('wyróżnia właśnie ukończony rząd', () => {
+    open();
+    for (const index of [2, 3, 5, 6, 7, 8]) {
+      expect(cell(0).className).not.toContain('finished');
+      fireEvent.click(cell(index));
+      press(String(SOLUTION[index]));
+    }
+    expect(cell(0).className).toContain('finished');
+    press('Cofnij');
+    expect(cell(0).className).not.toContain('finished');
+  });
+
   it('oznacza powtórzone cyfry', () => {
     open();
     fireEvent.click(cell(2));
@@ -174,19 +186,46 @@ describe('klawiatura', () => {
 });
 
 describe('wskazówka', () => {
-  it('najpierw wyjaśnia, potem wpisuje', () => {
+  const target = (): HTMLElement =>
+    cell(game.hint?.kind === 'steps' ? game.hint.placement.cell : -1);
+  const panel = (): string => screen.getByRole('region', { name: 'Wskazówka' }).textContent!;
+
+  it('domyślnie pokazuje najpierw miejsce, potem cyfrę, a na końcu ją wpisuje', () => {
     open();
     press('Wskazówka');
-    const target = cell(game.hint?.kind === 'steps' ? game.hint.placement.cell : -1);
-    expect(target.className).toContain('target');
-    expect(target.textContent).toBe('');
+    expect(target().className).toContain('target');
+    expect(panel()).not.toMatch(/\d/);
+    press('Wskazówka');
+    expect(panel()).toMatch(/\d/);
+    expect(game.history).toHaveLength(0);
+    press('Wskazówka');
+    expect(game.history).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'Wskazówka' })).toBeNull();
+  });
+
+  it('po wskazaniu miejsca pozwala od razu samemu wpisać cyfrę', () => {
+    open();
+    press('Wskazówka');
+    const index = game.hint?.kind === 'steps' ? game.hint.placement.cell : -1;
+    press('Zamknij');
+    press(String(SOLUTION[index]));
+    expect(game.cells[index]).toBe(SOLUTION[index]);
+    expect(game.unscored).toEqual([]);
+  });
+
+  it('w trybie od razu z cyfrą wyjaśnia, potem wpisuje', () => {
+    open({ hints: 'direct' });
+    press('Wskazówka');
+    const hinted = target();
+    expect(hinted.className).toContain('target');
+    expect(hinted.textContent).toBe('');
     press(/^Wpisz/);
-    expect(target.textContent).not.toBe('');
+    expect(hinted.textContent).not.toBe('');
     expect(screen.queryByRole('region', { name: 'Wskazówka' })).toBeNull();
   });
 
   it('drugie dotknięcie przycisku też wpisuje', () => {
-    open();
+    open({ hints: 'direct' });
     press('Wskazówka');
     press('Wskazówka');
     expect(game.history).toHaveLength(1);
@@ -228,6 +267,9 @@ describe('wskazówka', () => {
       ],
     };
     open({}, { ...steps, hint });
+    expect(panel()).toContain('kilku kroków');
+    expect(cell(2).className).toContain('target');
+    press('Wyjaśnij');
     expect(screen.getByText('1 z 2.')).toBeDefined();
     expect(cell(1).className).toContain('excluded');
     expect(cell(2).className).not.toContain('target');

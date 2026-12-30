@@ -26,6 +26,7 @@ const SETTINGS: Settings = {
   theme: 'light',
   digitSize: 'larger',
   results: 'atEnd',
+  hints: 'gradual',
   dailyLevel: 'medium',
   sounds: true,
   animations: true,
@@ -79,6 +80,14 @@ it('usuwa ukończoną grę i nie zapisuje wskazówki', () => {
   expect(storage.game.load()).toEqual(GAME);
   storage.game.save(null);
   expect(storage.game.load()).toBeNull();
+});
+
+it('ustawienia z wersji 1 zachowują wybory i dostają wskazówki stopniowe', () => {
+  const chosen: Settings = { ...SETTINGS, theme: 'dark', sounds: false };
+  // JSON pomija pola bez wartości, więc zapis wygląda tak jak w wersji 1.
+  const data = { ...chosen, hints: undefined };
+  localStorage.setItem('mojesudoku:settings', JSON.stringify({ version: 1, data }));
+  expect(storage.settings.load()).toEqual(chosen);
 });
 
 it('uszkodzony wpis nie narusza pozostałych', () => {

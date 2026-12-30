@@ -62,8 +62,10 @@ Typ i domyślne wartości ustawień są w `game`, bo potrzebują ich `ui` i `sto
 
 1. Dotknięcie w `ui` wysyła akcję, np. `placeDigit`.
 2. Reducer w `game` zwraca nowy stan.
-3. `app` przekazuje stan do `storage` i odtwarza efekty z `platform`.
+3. `app` przekazuje stan do `storage`, a skutek ruchu (`effectOf` z `game`) zamienia na dźwięk z `platform`.
 4. `ui` rysuje planszę. Podświetlenia i punkty są wyliczane ze stanu, a nie przechowywane osobno.
+
+Otwarta gra ma obok stanu dzień wyzwania albo `null`. Od tego zależy, czy `app` zapisuje ją jako zwykłą grę, czy jako wyzwanie.
 
 Generator pracuje w Web Workerze, więc nie blokuje ekranu.
 
@@ -93,4 +95,4 @@ Generator pracuje w Web Workerze, więc nie blokuje ekranu.
 
 ## Prywatność
 
-Brak reklam, analityki, kont i zapytań do zewnętrznych serwerów. Czcionki i dźwięki są częścią aplikacji. Repozytorium jest publiczne, więc nie umieszczamy w nim danych osobowych.
+Brak reklam, analityki, kont i zapytań do zewnętrznych serwerów. Czcionki są systemowe, a dźwięki aplikacja składa sama z tonów (Web Audio), bez plików. Repozytorium jest publiczne, więc nie umieszczamy w nim danych osobowych.

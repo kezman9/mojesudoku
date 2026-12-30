@@ -48,7 +48,8 @@ export function createStorage(backend: Backend, defaults: Defaults): AppStorage 
     }),
     settings: createEntry(backend, {
       key: 'mojesudoku:settings',
-      version: 1,
+      version: 2,
+      migrations: { 1: (data) => ({ ...(data as object), hints: 'gradual' }) },
       isValid: isSettings,
       fallback: defaults.settings,
     }),

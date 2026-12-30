@@ -1,4 +1,6 @@
 /** Stan rozgrywki. Opis: docs/FUNKCJE.md */
+export { effectOf, finishedCells } from './effects.ts';
+export type { MoveEffect } from './effects.ts';
 export { playGame } from './reducer.ts';
 export type { GameAction, GameRules } from './reducer.ts';
 export {

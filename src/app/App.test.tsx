@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Board, Digit } from '#engine';
+import type { Board, Digit, Level } from '#engine';
 import { DEFAULT_SETTINGS } from '#game';
 import { EMPTY_PROGRESS } from '#progress';
 import { createStorage } from '#storage';
@@ -25,17 +25,30 @@ const stock = {
   refill: vi.fn(),
   stop: vi.fn(),
 };
+const dailyPuzzle = vi.fn((_day: string, level: Level) => ({
+  level,
+  puzzle: PUZZLE,
+  solution: SOLUTION,
+}));
 const updates = { allow: vi.fn() };
+const sounds = { play: vi.fn() };
+const screenLock = { keepOn: vi.fn() };
+let today = '2026-05-04';
 const services: Services = {
   storage,
   stock,
+  dailyPuzzle,
   updates,
-  today: () => '2026-05-04',
+  sounds,
+  screenLock,
+  today: () => today,
   clock: () => now,
 };
 
 beforeEach(() => {
   localStorage.clear();
+  vi.clearAllMocks();
+  today = '2026-05-04';
   now = 0;
   visibility = 'visible';
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
@@ -151,6 +164,112 @@ it('pozwala wczytać nową wersję tylko na ekranie głównym', () => {
   expect(updates.allow).toHaveBeenLastCalledWith(false);
   press('Ekran główny');
   expect(updates.allow).toHaveBeenLastCalledWith(true);
+});
+
+describe('codzienne wyzwanie', () => {
+  const finish = (): void => {
+    enter(2, 4);
+    enter(3, 6);
+  };
+
+  it('ma poziom z ustawień, a rozpoczęte zachowuje swój', () => {
+    open();
+    press(/Codzienne wyzwanie/);
+    expect(dailyPuzzle).toHaveBeenLastCalledWith('2026-05-04', 'medium');
+    enter(2, 6);
+    storage.settings.save({ ...DEFAULT_SETTINGS, dailyLevel: 'extreme' });
+    reopen();
+    press(/Codzienne wyzwanie.*Średni, rozpoczęte/);
+    expect(cell(2).textContent).toBe('6');
+    expect(dailyPuzzle).toHaveBeenCalledOnce();
+  });
+
+  it('nie narusza rozpoczętej zwykłej gry', () => {
+    open();
+    startGame('Trudny');
+    enter(2, 6);
+    press('Ekran główny');
+    press(/Codzienne wyzwanie/);
+    expect(cell(2).textContent).toBe('');
+    finish();
+    press('Ekran główny');
+    press(/Kontynuuj/);
+    expect(screen.getByRole('heading', { name: 'Trudny' })).toBeDefined();
+    expect(cell(2).textContent).toBe('6');
+  });
+
+  it('nadrobione z kalendarza liczy się do dnia ukończenia', () => {
+    open();
+    press('Kalendarz');
+    press('2 maja');
+    press('Zagraj');
+    expect(dailyPuzzle).toHaveBeenLastCalledWith('2026-05-02', 'medium');
+    now = 5000;
+    finish();
+    expect(screen.getByText('2 maja')).toBeDefined();
+    expect(storage.progress.load().streak).toEqual({ lastDay: '2026-05-04', length: 1 });
+    expect(storage.daily.load()).toEqual({
+      '2026-05-02': { status: 'completed', level: 'medium', elapsedMs: 5000, score: 180 },
+    });
+    press('Ekran główny');
+    press('Kalendarz');
+    press('2 maja, ukończone');
+    expect(screen.getByText(/0:05 · 180 pkt/)).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Zagraj' })).toBeNull();
+  });
+
+  it('po powrocie z tła następnego dnia proponuje nowe', () => {
+    open();
+    press(/Codzienne wyzwanie/);
+    finish();
+    press('Ekran główny');
+    expect(screen.getByRole('button', { name: /wyzwanie.*ukończone/ })).toBeDefined();
+    today = '2026-05-05';
+    setVisibility('visible');
+    expect(screen.queryByRole('button', { name: /wyzwanie.*ukończone/ })).toBeNull();
+  });
+});
+
+describe('ustawienia', () => {
+  it('działają od razu i po ponownym otwarciu', () => {
+    open();
+    press('Ustawienia');
+    press('Ciemny');
+    fireEvent.click(screen.getByRole('switch', { name: 'Animacje' }));
+    expect(document.documentElement.dataset).toMatchObject({ theme: 'dark', animations: 'off' });
+    reopen();
+    expect(document.documentElement.dataset).toMatchObject({ theme: 'dark', animations: 'off' });
+  });
+
+  it('dźwięki odpowiadają ruchom, chyba że są wyłączone', () => {
+    open();
+    startGame();
+    enter(2, 6);
+    expect(sounds.play).toHaveBeenLastCalledWith('mistake');
+    enter(2, 4);
+    expect(sounds.play).toHaveBeenLastCalledWith('unit');
+    enter(3, 6);
+    expect(sounds.play).toHaveBeenLastCalledWith('completed');
+    storage.settings.save({ ...DEFAULT_SETTINGS, sounds: false });
+    sounds.play.mockClear();
+    reopen();
+    startGame();
+    enter(2, 6);
+    expect(sounds.play).not.toHaveBeenCalled();
+  });
+
+  it('ekran nie gaśnie tylko podczas gry i gdy tak ustawiono', () => {
+    open();
+    expect(screenLock.keepOn).toHaveBeenLastCalledWith(false);
+    startGame();
+    expect(screenLock.keepOn).toHaveBeenLastCalledWith(true);
+    press('Ekran główny');
+    expect(screenLock.keepOn).toHaveBeenLastCalledWith(false);
+    storage.settings.save({ ...DEFAULT_SETTINGS, keepScreenOn: false });
+    reopen();
+    press(/Kontynuuj/);
+    expect(screenLock.keepOn).toHaveBeenLastCalledWith(false);
+  });
 });
 
 it('stosuje zapisany motyw i rozmiar cyfr', () => {

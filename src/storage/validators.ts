@@ -95,6 +95,7 @@ export const isSettings = isShape<Settings>({
   theme: isOneOf('light', 'dark'),
   digitSize: isOneOf('large', 'larger', 'largest'),
   results: isOneOf('atEnd', 'always', 'never'),
+  hints: isOneOf('gradual', 'direct'),
   dailyLevel: isLevel,
   sounds: isBoolean,
   animations: isBoolean,

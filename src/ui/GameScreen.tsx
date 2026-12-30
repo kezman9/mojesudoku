@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CellIndex, Digit } from '#engine';
 import {
+  finishedCells,
   isGiven,
   isLimitReached,
   isWrong,
@@ -14,15 +15,18 @@ import {
   type Hint,
   type Settings,
 } from '#game';
+import type { Day } from '#progress';
 import { Board } from './Board.tsx';
 import { Dialog } from './Dialog.tsx';
 import { DIGITS } from './digits.ts';
 import { HintPanel } from './HintPanel.tsx';
 import { BACK_ICON, ERASE_ICON, HINT_ICON, NOTES_ICON, UNDO_ICON } from './icons.tsx';
-import { formatTime, LEVEL_NAMES } from './texts.ts';
+import { formatDay, formatTime, HINT_INTRO, LEVEL_NAMES } from './texts.ts';
 
 interface GameScreenProps {
   game: GameState;
+  /** Dzień, na który jest wyzwanie, albo `null` w zwykłej grze. */
+  challenge?: Day | null;
   settings: Settings;
   onAction: (action: GameAction) => void;
   onExit: () => void;
@@ -30,16 +34,22 @@ interface GameScreenProps {
 
 const CENTER: CellIndex = 40;
 
-export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps) {
+export function GameScreen(props: GameScreenProps) {
+  const { game, challenge = null, settings, onAction, onExit } = props;
   const [chosenCell, setChosenCell] = useState<CellIndex | null>(null);
   const [notesMode, setNotesMode] = useState(false);
   /** Cyfra wybrana w trybie „najpierw cyfra, potem pole”. */
   const [chosenDigit, setChosenDigit] = useState<Digit | null>(null);
-  // Strona dotyczy konkretnej wskazówki, więc nowa zaczyna się od pierwszej.
+  // Strona dotyczy konkretnej wskazówki, więc nowa zaczyna się od początku.
   const [pageOf, setPageOf] = useState<{ hint: Hint; page: number } | null>(null);
 
+  /** Plansza sprzed ostatniej zmiany pól. Upływ czasu niczego tu nie zmienia. */
+  const [shown, setShown] = useState({ before: game, after: game });
+  if (shown.after.cells !== game.cells) setShown({ before: shown.after, after: game });
+
   const { hint } = game;
-  const page = hint !== null && pageOf?.hint === hint ? pageOf.page : 0;
+  const firstPage = hint?.kind === 'steps' && settings.hints === 'gradual' ? HINT_INTRO : 0;
+  const page = hint !== null && pageOf?.hint === hint ? pageOf.page : firstPage;
   const isStopped = isLimitReached(game, rulesOf(settings));
   const usedUp = usedUpDigits(game);
   const activeDigit =
@@ -69,10 +79,21 @@ export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps
     if (chosenCell !== null) onAction({ type: 'erase', cell: chosenCell });
   };
 
-  const requestHint = (): void => {
+  /** Pokazuje wskazówkę, potem jej kolejne strony, a na końcu ją wykonuje. */
+  const advanceHint = (): void => {
+    if (hint?.kind === 'steps' && page < hint.steps.length - 1) {
+      setPageOf({ hint, page: page + 1 });
+      return;
+    }
     // Po zastosowaniu wskazówki wybrane zostaje pole, którego dotyczyła.
     if (hint !== null) setChosenCell(hint.kind === 'mistake' ? hint.cell : hint.placement.cell);
     onAction({ type: 'hint' });
+  };
+
+  const closeHint = (): void => {
+    // Wskazane pole zostaje wybrane, żeby gracz mógł od razu sam wpisać cyfrę.
+    if (hint !== null && selected !== null) setChosenCell(selected);
+    onAction({ type: 'dismissHint' });
   };
 
   const handleKey = (event: KeyboardEvent): void => {
@@ -90,9 +111,9 @@ export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps
     } else if (key === 'n') {
       setNotesMode(!notesMode);
     } else if (key === 'h') {
-      requestHint();
+      advanceHint();
     } else if (key === 'escape') {
-      onAction({ type: 'dismissHint' });
+      closeHint();
     } else {
       return;
     }
@@ -113,7 +134,10 @@ export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps
         <button type="button" className="icon-button" onClick={onExit} aria-label="Ekran główny">
           {BACK_ICON}
         </button>
-        <h1>{LEVEL_NAMES[game.level]}</h1>
+        <h1>
+          {LEVEL_NAMES[game.level]}
+          {challenge !== null && <small>{`Wyzwanie, ${formatDay(challenge)}`}</small>}
+        </h1>
         <p className="status">
           {settings.limitMistakes && !game.limitWaived && (
             <span>{`Błędy: ${game.mistakes} z ${MISTAKE_LIMIT}`}</span>
@@ -129,7 +153,8 @@ export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps
         selected={selected}
         highlightedDigit={settings.highlight ? highlightedDigit : 0}
         highlightArea={settings.highlight}
-        hintStep={hint?.kind === 'steps' ? hint.steps[page]! : null}
+        hintStep={hint?.kind === 'steps' ? (hint.steps[page] ?? hint.steps.at(-1)!) : null}
+        finished={finishedCells(shown.before, shown.after)}
         onSelect={selectCell}
       />
 
@@ -156,7 +181,7 @@ export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps
           {NOTES_ICON}
           Notatki
         </button>
-        <button type="button" className="tool" onClick={requestHint}>
+        <button type="button" className="tool" onClick={advanceHint}>
           {HINT_ICON}
           Wskazówka
         </button>
@@ -166,9 +191,8 @@ export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps
         <HintPanel
           hint={hint}
           page={page}
-          onNextPage={() => setPageOf({ hint, page: page + 1 })}
-          onApply={requestHint}
-          onClose={() => onAction({ type: 'dismissHint' })}
+          onNext={advanceHint}
+          onClose={closeHint}
         />
       ) : (
         <div className="keypad">
@@ -218,9 +242,9 @@ export function GameScreen({ game, settings, onAction, onExit }: GameScreenProps
   );
 }
 
-/** Pole, do którego trafi cyfra, jest wyróżnione dopiero na ostatniej stronie. */
+/** Pole, do którego trafi cyfra, jest wyróżnione na początku i na ostatniej stronie. */
 const hintTarget = (hint: Extract<Hint, { kind: 'steps' }>, page: number): CellIndex | null =>
-  page === hint.steps.length - 1 ? hint.placement.cell : null;
+  page === HINT_INTRO || page === hint.steps.length - 1 ? hint.placement.cell : null;
 
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [-1, 0],

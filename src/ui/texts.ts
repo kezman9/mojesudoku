@@ -1,5 +1,6 @@
 import type { Digit, Level, Step, UnitId } from '#engine';
 import type { Hint } from '#game';
+import type { Day, Month } from '#progress';
 
 export const LEVEL_NAMES: Readonly<Record<Level, string>> = {
   easy: 'Łatwy',
@@ -21,6 +22,36 @@ export function formatTime(ms: number): string {
   const minutes = Math.floor(seconds / 60) % 60;
   const rest = pad(seconds % 60);
   return hours > 0 ? `${hours}:${pad(minutes)}:${rest}` : `${minutes}:${rest}`;
+}
+
+const MONTHS = [
+  ['styczeń', 'stycznia'],
+  ['luty', 'lutego'],
+  ['marzec', 'marca'],
+  ['kwiecień', 'kwietnia'],
+  ['maj', 'maja'],
+  ['czerwiec', 'czerwca'],
+  ['lipiec', 'lipca'],
+  ['sierpień', 'sierpnia'],
+  ['wrzesień', 'września'],
+  ['październik', 'października'],
+  ['listopad', 'listopada'],
+  ['grudzień', 'grudnia'],
+] as const;
+
+/** Od poniedziałku. */
+export const WEEKDAYS = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'] as const;
+
+/** `Maj 2026` */
+export function formatMonth(month: Month): string {
+  const [year, number] = month.split('-') as [string, string];
+  return `${capitalize(MONTHS[Number(number) - 1]![0])} ${year}`;
+}
+
+/** `4 maja` */
+export function formatDay(day: Day): string {
+  const [, month, date] = day.split('-').map(Number) as [number, number, number];
+  return `${date} ${MONTHS[month - 1]![1]}`;
 }
 
 export const formatDays = (count: number): string => (count === 1 ? '1 dzień' : `${count} dni`);
@@ -81,8 +112,22 @@ export function explainStep(step: Step, isOnly: boolean): string {
   }
 }
 
+/** Strona wskazówki przed wyjaśnieniem. Pokazuje miejsce, ale nie zdradza cyfry. */
+export const HINT_INTRO = -1;
+
+function introduceSteps(steps: readonly Step[]): string {
+  const last = steps.at(-1)!;
+  if (steps.length > 1) return 'Cyfrę w zaznaczonym polu da się ustalić, ale potrzeba kilku kroków.';
+  if (last.technique === 'nakedSingle') {
+    return 'Do zaznaczonego pola pasuje tylko jedna cyfra. Sprawdź jego rząd, kolumnę i blok.';
+  }
+  const where = last.units[0] ? `${IN_UNIT[last.units[0].kind]} ` : '';
+  return capitalize(`${where}jedna z brakujących cyfr pasuje tylko do zaznaczonego pola. Która?`);
+}
+
 export function explainHint(hint: Hint, page: number): string {
   if (hint.kind === 'mistake') return 'W zaznaczonym polu jest błędna cyfra. Najpierw ją usuńmy.';
+  if (page === HINT_INTRO) return introduceSteps(hint.steps);
   return explainStep(hint.steps[page]!, hint.steps.length === 1);
 }
 

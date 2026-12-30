@@ -20,11 +20,13 @@ interface BoardProps {
   highlightArea: boolean;
   /** Pokazywany krok wskazówki. */
   hintStep: Step | null;
+  /** Pola właśnie ukończonych rzędów, kolumn i bloków. */
+  finished: ReadonlySet<CellIndex>;
   onSelect: (cell: CellIndex) => void;
 }
 
 export function Board(props: BoardProps) {
-  const { game, selected, highlightedDigit, highlightArea, hintStep, onSelect } = props;
+  const { game, selected, highlightedDigit, highlightArea, hintStep, finished, onSelect } = props;
   const repeated = duplicates(game);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -40,6 +42,7 @@ export function Board(props: BoardProps) {
     if (isGiven(game, cell)) classes.push('given');
     if (isWrong(game, cell)) classes.push('wrong');
     if (repeated.has(cell)) classes.push('repeated');
+    if (finished.has(cell)) classes.push('finished');
     if (hintStep !== null) {
       if (hintStep.cells.includes(cell)) classes.push('hint-cell');
       else if (hintStep.eliminations.some((item) => item.cell === cell)) classes.push('excluded');

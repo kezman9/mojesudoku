@@ -153,6 +153,15 @@ button:focus-visible {
   .levels {
     grid-template-columns: 1fr 1fr;
   }
+  .home {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+  }
+  .home > :not(.button),
+  .home > .button:first-of-type:nth-last-of-type(3) {
+    grid-column: 1 / -1;
+  }
 }
 .results {
   display: grid;
@@ -516,4 +525,218 @@ button:focus-visible {
   border-radius: 18px;
   background: var(--surface);
   text-align: center;
+}
+
+/* Dłuższe ekrany: ustawienia, statystyki i kalendarz. Mogą się przewijać w pionie. */
+
+.page {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+.page h2 {
+  font-size: 22px;
+}
+.page small {
+  display: block;
+  font-size: 17px;
+  font-weight: 400;
+}
+.page-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  margin: 0 -12px;
+  background: var(--page);
+}
+.page-header h1 {
+  font-size: 24px;
+}
+.game-header h1 small {
+  display: block;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.icon-button:disabled {
+  visibility: hidden;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.shortcuts .tool {
+  flex-direction: column;
+  min-height: 64px;
+}
+
+.setting {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  font-weight: 600;
+  text-align: left;
+}
+.setting.switch {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  min-height: 60px;
+}
+.switch strong {
+  min-width: 64px;
+  padding: 7px 0;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+.switch[aria-checked='true'] strong,
+.option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.options.two {
+  grid-template-columns: 1fr 1fr;
+}
+.option {
+  min-height: 52px;
+  padding: 2px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+@media (max-width: 400px) {
+  .option {
+    font-size: 16px;
+  }
+}
+
+.statistics {
+  border-collapse: collapse;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 18px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.statistics th,
+.statistics td {
+  padding: 13px 6px;
+  text-align: right;
+}
+.statistics th:first-child {
+  padding-left: 12px;
+  text-align: left;
+}
+.statistics td:last-child,
+.statistics th:last-child {
+  padding-right: 12px;
+}
+.statistics tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  text-align: center;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin: 0 -12px;
+}
+.weekday {
+  font-size: 17px;
+  text-align: center;
+}
+.day {
+  position: relative;
+  min-height: 48px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+}
+.day:disabled {
+  background: transparent;
+  font-weight: 400;
+  cursor: default;
+}
+.day.today {
+  border-color: var(--line-strong);
+}
+.day.completed {
+  background: var(--cell-hint);
+}
+.day.started {
+  background: var(--cell-same);
+}
+.day[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.day-mark {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+.challenge {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: center;
+}
+
+/* Animacje: tylko gdy są włączone w aplikacji i nieograniczone w systemie */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-animations='on'] .cell.finished {
+    animation: finished 1s ease-out;
+  }
+  :root[data-animations='on'] .celebration {
+    animation: celebration 0.7s ease-out;
+  }
+}
+@keyframes finished {
+  30%,
+  60% {
+    background: var(--cell-hint);
+  }
+}
+@keyframes celebration {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
 }

@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isCompleted, playGame, type GameAction, type GameRules, type GameState } from '#game';
+import type { Day } from '#progress';
+
+/** Otwarta gra i dzień, na który jest wyzwanie. Zwykła gra ma `null`. */
+export interface OpenGame {
+  game: GameState;
+  challenge: Day | null;
+}
 
 interface GameSessionOptions {
-  load: () => GameState | null;
   /** Wywoływane po każdej zmianie. Ukończona gra trafia do `onComplete`, a nie tutaj. */
-  save: (game: GameState) => void;
-  onComplete: (game: GameState) => void;
+  save: (open: OpenGame) => void;
+  onComplete: (open: OpenGame) => void;
+  /** Wywoływane po każdej akcji, która zmieniła grę. */
+  onMove: (before: GameState, after: GameState) => void;
   rules: GameRules;
   clock: () => number;
   /** Czy ekran gry jest otwarty. Poza nim czas stoi. */
@@ -15,16 +23,16 @@ interface GameSessionOptions {
 }
 
 export interface GameSession {
-  game: GameState | null;
-  start: (game: GameState) => void;
+  open: OpenGame | null;
+  start: (open: OpenGame) => void;
   act: (action: GameAction) => void;
 }
 
-/** Trzyma bieżącą grę, mierzy jej czas i zapisuje ją po każdym ruchu. */
+/** Trzyma otwartą grę, mierzy jej czas i zapisuje ją po każdym ruchu. */
 export function useGameSession(options: GameSessionOptions): GameSession {
-  const [game, setGame] = useState(options.load);
+  const [open, setOpen] = useState<OpenGame | null>(null);
   // Kilka akcji może przyjść przed kolejnym renderem, więc liczy się stan z refa.
-  const current = useRef(game);
+  const current = useRef(open);
   /** Od kiedy czas nie jest jeszcze doliczony. `null`, gdy zegar gry stoi. */
   const countedTo = useRef<number | null>(null);
   const latest = useRef(options);
@@ -32,16 +40,16 @@ export function useGameSession(options: GameSessionOptions): GameSession {
     latest.current = options;
   });
 
-  const start = useCallback((next: GameState) => {
+  const start = useCallback((next: OpenGame) => {
     current.current = next;
-    setGame(next);
+    setOpen(next);
     latest.current.save(next);
   }, []);
 
   const act = useCallback((action?: GameAction) => {
-    const { clock, rules, save, onComplete } = latest.current;
-    const before = current.current;
-    if (before === null) return;
+    const { clock, rules, save, onComplete, onMove } = latest.current;
+    if (current.current === null) return;
+    const { game: before, challenge } = current.current;
     let next = before;
     if (countedTo.current !== null) {
       const now = clock();
@@ -50,10 +58,12 @@ export function useGameSession(options: GameSessionOptions): GameSession {
     }
     if (action !== undefined) next = playGame(next, action, rules);
     if (next === before) return;
-    current.current = next;
-    setGame(next);
-    if (!isCompleted(next)) save(next);
-    else if (!isCompleted(before)) onComplete(next);
+    const changed = { game: next, challenge };
+    current.current = changed;
+    setOpen(changed);
+    if (action !== undefined) onMove(before, next);
+    if (!isCompleted(next)) save(changed);
+    else if (!isCompleted(before)) onComplete(changed);
   }, []);
 
   const { isOpen, showsTime } = options;
@@ -86,5 +96,5 @@ export function useGameSession(options: GameSessionOptions): GameSession {
     return () => clearInterval(timer);
   }, [isOpen, showsTime, act]);
 
-  return { game, start, act };
+  return { open, start, act };
 }

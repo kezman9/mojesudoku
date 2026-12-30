@@ -13,7 +13,7 @@ Każdy etap kończy się działającym fragmentem i testami **tylko zmienianego 
 | 6. Zapis i postępy | Autosave, statystyki, seria dni | `test:storage`, `test:progress` | gotowe |
 | 7. Ekran gry | Pełna rozgrywka na telefonie, tablecie i PC | `test:ui` | gotowe |
 | 8. PWA i publikacja | Wczesna wersja na prawdziwym telefonie (**PK2**) | `check`, `e2e` | gotowe |
-| 9. Pozostałe ekrany | Wyzwania, statystyki, ustawienia, dźwięki | `test:ui`, `test:platform` | do zrobienia |
+| 9. Pozostałe ekrany | Wyzwania, statystyki, ustawienia, dźwięki | `test:ui`, `test:platform` | gotowe |
 | 10. Poprawki po próbach | Wersja 1.0 (**PK3**) | `check`, `verify`, `e2e` | do zrobienia |
 
 Etapy 1–4 oraz 5–6 są w dużej mierze niezależne: logika gry potrzebuje z silnika tylko planszy, typów i kroków solvera.

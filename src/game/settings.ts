@@ -6,6 +6,8 @@ export interface Settings {
   digitSize: 'large' | 'larger' | 'largest';
   /** Kiedy pokazywać czas i punkty. */
   results: 'atEnd' | 'always' | 'never';
+  /** Czy wskazówka najpierw pokazuje samo miejsce, czy od razu cyfrę. */
+  hints: 'gradual' | 'direct';
   dailyLevel: Level;
   sounds: boolean;
   animations: boolean;
@@ -21,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'light',
   digitSize: 'larger',
   results: 'atEnd',
+  hints: 'gradual',
   dailyLevel: 'medium',
   sounds: true,
   animations: true,

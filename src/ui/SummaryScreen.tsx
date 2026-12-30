@@ -1,20 +1,30 @@
 import { scoreOf, type GameState, type Settings } from '#game';
-import { formatDays, formatTime, LEVEL_NAMES } from './texts.ts';
+import type { Day } from '#progress';
+import { formatDay, formatDays, formatTime, LEVEL_NAMES } from './texts.ts';
 
 interface SummaryScreenProps {
   game: GameState;
+  /** Dzień, na który było wyzwanie, albo `null` po zwykłej grze. */
+  challenge: Day | null;
   results: Settings['results'];
   streak: number;
   onNewGame: () => void;
   onHome: () => void;
 }
 
-export function SummaryScreen({ game, results, streak, onNewGame, onHome }: SummaryScreenProps) {
+export function SummaryScreen(props: SummaryScreenProps) {
+  const { game, challenge, results, streak, onNewGame, onHome } = props;
   return (
     <main className="menu">
-      <h1>Gratulacje!</h1>
+      <h1 className="celebration">Gratulacje!</h1>
       <p>Sudoku rozwiązane.</p>
       <dl className="results">
+        {challenge !== null && (
+          <>
+            <dt>Wyzwanie</dt>
+            <dd>{formatDay(challenge)}</dd>
+          </>
+        )}
         <dt>Poziom</dt>
         <dd>{LEVEL_NAMES[game.level]}</dd>
         {results !== 'never' && (
