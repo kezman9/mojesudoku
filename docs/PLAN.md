@@ -5,7 +5,7 @@ Każdy etap kończy się działającym fragmentem i testami **tylko zmienianego 
 | Etap | Wynik | Testy na koniec | Stan |
 |---|---|---|---|
 | 0. Szkielet | Pusta aplikacja, granice modułów, polecenia | `check`, `build` | gotowe |
-| 1. Podstawy silnika | Plansza, `bruteforce`, losowość, przekształcenia | `test:engine` | do zrobienia |
+| 1. Podstawy silnika | Plansza, `bruteforce`, losowość, przekształcenia | `test:engine` | gotowe |
 | 2. Solver logiczny | Wszystkie techniki i klasyfikator | `test:engine` | do zrobienia |
 | 3. Generator i CLI | Po 50 poprawnych plansz na poziom (**PK1**) | `test:engine`, `verify` | do zrobienia |
 | 4. Źródła plansz | Bank, wyzwanie, zapas, Web Worker | `test:puzzles` | do zrobienia |

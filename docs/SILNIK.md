@@ -69,7 +69,7 @@ Zamiana cyfr miejscami, przestawianie rzędów i kolumn w obrębie pasów, przes
 1. **Zapas w telefonie:** kilka nowych plansz na poziom, uzupełnianych w tle przez Web Worker.
 2. **Bank w aplikacji:** około 200 sprawdzonych plansz na poziom. Użyta plansza jest losowo przekształcana, więc bank praktycznie się nie kończy.
 
-**Codzienne wyzwanie** bierze planszę z banku i przekształca ją według daty i poziomu. Nie korzysta z generatora, bo jego poprawka zmieniałaby plansze z przeszłości. Z tego samego powodu bank wyzwań ma numer wersji i nie jest edytowany po publikacji.
+**Codzienne wyzwanie** bierze planszę z banku i przekształca ją według daty i poziomu. Nie korzysta z generatora, bo jego poprawka zmieniałaby plansze z przeszłości. Z tego samego powodu bank wyzwań ma numer wersji i nie jest edytowany po publikacji. Nie zmieniamy też wtedy działania `random.ts` ani kolejności losowań w `transform.ts`, czego pilnują testy z wartościami zapisanymi na stałe.
 
 ## Skrypt weryfikujący
 
