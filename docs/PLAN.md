@@ -8,7 +8,7 @@ Każdy etap kończy się działającym fragmentem i testami **tylko zmienianego 
 | 1. Podstawy silnika | Plansza, `bruteforce`, losowość, przekształcenia | `test:engine` | gotowe |
 | 2. Solver logiczny | Wszystkie techniki i klasyfikator | `test:engine` | gotowe |
 | 3. Generator i CLI | Po 50 poprawnych plansz na poziom (**PK1**) | `test:engine`, `verify` | gotowe |
-| 4. Źródła plansz | Bank, wyzwanie, zapas, Web Worker | `test:puzzles` | do zrobienia |
+| 4. Źródła plansz | Bank, wyzwanie, zapas, Web Worker | `test:puzzles` | gotowe |
 | 5. Logika gry | Ruchy, notatki, cofanie, błędy, punkty, wskazówki | `test:game` | do zrobienia |
 | 6. Zapis i postępy | Autosave, statystyki, seria dni | `test:storage`, `test:progress` | do zrobienia |
 | 7. Ekran gry | Pełna rozgrywka na telefonie, tablecie i PC | `test:ui` | do zrobienia |
