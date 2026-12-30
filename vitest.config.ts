@@ -16,6 +16,8 @@ function moduleProject(name: string, environment: 'node' | 'jsdom', folders = [`
 export default defineConfig({
   plugins: [react()],
   test: {
+    // Style są w testach puste, chyba że test czyta ich tekst.
+    css: { include: /\.css\?raw$/ },
     projects: [
       moduleProject('engine', 'node'),
       moduleProject('puzzles', 'node'),
