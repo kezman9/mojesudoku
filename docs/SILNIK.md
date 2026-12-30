@@ -30,7 +30,7 @@ Poziom planszy to **najniższy poziom, którego techniki (razem z niższymi) wys
 
 ## Krok solvera
 
-Każda technika to osobny plik i funkcja o tym samym kształcie:
+Każda technika to osobny plik w `src/engine/techniques` i funkcja o tym samym kształcie:
 
 ```ts
 type Technique = (grid: CandidateGrid) => Step | null;
@@ -40,10 +40,14 @@ interface Step {
   cells: CellIndex[];           // pola tworzące wzorzec
   digits: Digit[];              // cyfry, których dotyczy
   units: UnitId[];              // rzędy, kolumny, bloki
-  placements: Placement[];      // cyfry do wpisania
+  placements: Placement[];      // cyfry do wpisania, bez wynikających z nich skreśleń
   eliminations: Elimination[];  // kandydaci do skreślenia
 }
 ```
+
+Kolejność pól, cyfr i obszarów ma znaczenie dla objaśnień (np. w XY-Wing pierwsze jest pole środkowe) i jest opisana przy każdej technice.
+
+`solveLogically` zawsze wybiera najłatwiejszą technikę, która coś daje. Po wyższy poziom sięga więc dopiero wtedy, gdy niższe nie wystarczają, i najtrudniejszy użyty krok wyznacza poziom planszy (`classify`).
 
 Silnik zwraca same dane. Polskie objaśnienia powstają w UI, więc zmiana tekstu nie dotyka silnika.
 
