@@ -1,5 +1,5 @@
 import type { Level } from '#engine';
-import { CALENDAR_ICON, SETTINGS_ICON, STATISTICS_ICON } from './icons.tsx';
+import { CALENDAR_ICON, HOME_ICON, SETTINGS_ICON, STATISTICS_ICON } from './icons.tsx';
 import { formatDays, LEVEL_NAMES } from './texts.ts';
 
 interface HomeScreenProps {
@@ -22,6 +22,14 @@ export function HomeScreen(props: HomeScreenProps) {
   const { unfinished, challenge, streak } = props;
   return (
     <main className="menu home">
+      <a
+        className="icon-button polana-link"
+        href="https://kezman9.github.io/"
+        aria-label="Wróć do Polany"
+        title="Wróć do Polany"
+      >
+        {HOME_ICON}
+      </a>
       <h1>MojeSudoku</h1>
       {unfinished !== null && (
         <button type="button" className="button primary" onClick={props.onContinue}>

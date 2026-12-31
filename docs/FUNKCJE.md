@@ -20,6 +20,7 @@ Główna odbiorczyni to seniorka grająca na telefonie i tablecie z Androidem. G
 
 ### Kończenie gry
 - Strzałka w lewym górnym rogu wychodzi na ekran główny i zachowuje grę.
+- Domek na ekranie głównym prowadzi do Polany (https://kezman9.github.io/), wspólnej strony z grami. Nie ma go w trakcie gry.
 - „Zakończ” po potwierdzeniu usuwa grę bez żadnych skutków dla statystyk i serii dni, np. po wybraniu złego poziomu. Zakończone tak wyzwanie wraca do stanu nierozpoczętego.
 
 ### Notatki

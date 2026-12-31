@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, type Settings } from '#game';
 import { CalendarScreen, type ChallengeRecord } from './CalendarScreen.tsx';
+import { HomeScreen } from './HomeScreen.tsx';
 import { SettingsScreen } from './SettingsScreen.tsx';
 import { StatisticsScreen } from './StatisticsScreen.tsx';
 
@@ -10,6 +11,26 @@ afterEach(cleanup);
 
 const ignore = (): void => {};
 const button = (name: string | RegExp): HTMLButtonElement => screen.getByRole('button', { name });
+
+describe('ekran główny', () => {
+  it('prowadzi do Polany', () => {
+    render(
+      <HomeScreen
+        unfinished={null}
+        challenge={{ status: 'new', level: 'easy' }}
+        streak={0}
+        onContinue={ignore}
+        onNewGame={ignore}
+        onChallenge={ignore}
+        onCalendar={ignore}
+        onStatistics={ignore}
+        onSettings={ignore}
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Wróć do Polany' });
+    expect(link.getAttribute('href')).toBe('https://kezman9.github.io/');
+  });
+});
 
 describe('ustawienia', () => {
   let current: Settings;

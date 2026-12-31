@@ -13,6 +13,7 @@ export const HINT_ICON = icon(
   <path d="M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8zM10 21h4" />,
 );
 export const BACK_ICON = icon(<path d="m14 5-7 7 7 7" />);
+export const HOME_ICON = icon(<path d="m4 11 8-7 8 7v9h-5v-6H9v6H4z" />);
 export const PREVIOUS_ICON = BACK_ICON;
 export const NEXT_ICON = icon(<path d="m10 5 7 7-7 7" />);
 export const CALENDAR_ICON = icon(<path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5" />);
